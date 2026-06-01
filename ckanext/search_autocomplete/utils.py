@@ -50,19 +50,40 @@ def autocomplete_datasets(terms: List[str], fq: Optional[str]) -> List[Suggestio
         if item not in combined
     ]
 
-    include_harvest = tk.asbool(tk.config.get(CONFIG_INCLUDE_HARVEST_PORTAL, DEFAULT_INCLUDE_HARVEST_PORTAL))
+    include_harvest = tk.asbool(
+        tk.config.get(CONFIG_INCLUDE_HARVEST_PORTAL, DEFAULT_INCLUDE_HARVEST_PORTAL)
+    )
+
     results = []
+
     for item in combined + other[: _get_autocomplete_limit() - len(combined)]:
         harvested = tk.h.get_pkg_dict_extra(item, "harvest_portal")
+
         if not include_harvest and harvested is not None:
             continue
-        results.append(Suggestion(
-            href=tk.h.url_for("dataset.read", id=item["name"]) if harvested is None else
-                tk.h.get_pkg_dict_extra(item, "harvest_url"),
-            label=item["title"],
-            type="Dataset",
-            count=1,
-        ))
+
+        package_type = item.get("type") or "dataset"
+
+        if package_type == "molecule":
+            suggestion_type = "Molecule"
+        else:
+            suggestion_type = "Dataset"
+
+        href = (
+            tk.h.url_for("dataset.read", id=item["name"])
+            if harvested is None
+            else tk.h.get_pkg_dict_extra(item, "harvest_url")
+        )
+
+        results.append(
+            Suggestion(
+                href=href,
+                label=item.get("title") or item["name"],
+                type=suggestion_type,
+                count=1,
+            )
+        )
+
     return results
 
 
