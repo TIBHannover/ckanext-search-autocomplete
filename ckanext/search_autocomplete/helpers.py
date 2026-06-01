@@ -7,7 +7,7 @@ CONFIG_ENABLE_DEFAULT_IMPLEMENTATION = "ckanext.search_autocomplete.enable_defau
 CONFIG_SEARCH_ENDPOINT = "ckanext.search_autocomplete.dataset_search_endpoints"
 
 DEFAULT_ENABLE_DEFAULT_IMPLEMENTATION = True
-DEFAULT_SEARCH_ENDPOINT = "dataset.search group.read organization.read"
+DEFAULT_SEARCH_ENDPOINT = "dataset.search molecule.search group.read organization.read"
 
 def get_helpers():
     return {
