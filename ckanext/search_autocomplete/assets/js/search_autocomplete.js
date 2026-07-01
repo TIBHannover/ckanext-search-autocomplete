@@ -5,6 +5,20 @@ ckan.module('ckanext-search-autocomplete', function ($) {
         window.location.href = suggestion.href;
     }
 
+    function getSearchAutocompleteContext() {
+      var path = window.location.pathname;
+
+      if (path.indexOf("/molecule") !== -1 || path.indexOf("/searchmolecule") !== -1) {
+        return "molecule";
+      }
+
+      if (path.indexOf("/dataset") !== -1 || path.indexOf("/searchdataset") !== -1) {
+        return "dataset";
+      }
+
+      return "";
+    }
+
     function formatLabel(type, q, item) {
         var text = $('<span>', {html: item.label}).text();
         switch (type) {
@@ -145,7 +159,12 @@ ckan.module('ckanext-search-autocomplete', function ($) {
                 var q = self.queries.splice(0).pop();
                 self.sandbox.client.call(
                     'POST',
-                    'search_autocomplete', {q: q, fq: self.options.fq},
+                    'search_autocomplete',
+                    {
+                        q: q,
+                        fq: self.options.fq,
+                        search_context: getSearchAutocompleteContext()
+                    },
                     function (data) {
                         self.isPending = false;
                         self.el.removeClass('pending-suggestions');

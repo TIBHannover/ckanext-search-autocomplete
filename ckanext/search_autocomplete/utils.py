@@ -109,11 +109,12 @@ def _datasets_by_terms(
 
     ignore_synonyms = tk.asbool(tk.config.get(CONFIG_IGNORE_SYNONYMS, DEFAULT_IGNORE_SYNONYMS))
 
-    fq = fq or ""
+    base_fq = fq or ""
+
     if ignore_synonyms:
-        fq += " title_ngram:({0})"
+        search_fq_template = "title_ngram:({0})"
     else:
-        fq += " title:({0}) OR title_ngram:({0})"
+        search_fq_template = "(title:({0}) OR title_ngram:({0}))"
 
     return [
         tk.get_action("package_search")(
@@ -121,8 +122,8 @@ def _datasets_by_terms(
             {
                 "include_private": True,
                 "rows": limit,
-                "fl": "name,title,inchi",
-                "fq": fq.format(term),
+                "fl": "name,title,inchi,type",
+                "fq": "{} {}".format(base_fq, search_fq_template.format(term)).strip(),
             },
         )["results"]
         for term in terms

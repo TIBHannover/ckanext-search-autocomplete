@@ -18,7 +18,20 @@ class AutocompleteDict(TypedDict):
 @tk.side_effect_free
 def search_autocomplete(context, data_dict) -> AutocompleteDict:
     q = tk.get_or_bust(data_dict, "q")
-    fq = data_dict.get("fq")
+    fq = data_dict.get("fq") or ""
+    search_context = data_dict.get("search_context")
+
+    fq_parts = []
+
+    if fq:
+        fq_parts.append(fq)
+
+    if search_context == "molecule":
+        fq_parts.append("+dataset_type:molecule")
+    elif search_context == "dataset":
+        fq_parts.append("+dataset_type:dataset")
+
+    fq = " ".join(fq_parts)
 
     words = q.lower().split()
 
@@ -28,8 +41,6 @@ def search_autocomplete(context, data_dict) -> AutocompleteDict:
             "categories": [],
         }
 
-    # use only first two words. Otherwise we'll mess with
-    # distributions of relevant suggestions per word
     datasets = autocomplete_datasets(words, fq)
     categories = autocomplete_categories(words, fq)
 
